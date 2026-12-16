@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import UiButton from './UiButton.vue'
 
 const meta = {
-  title: 'button/UiButton',
+  title: 'components/UiButton',
   component: UiButton,
   args: { default: '保存する' },
 } satisfies Meta<typeof UiButton>

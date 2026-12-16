@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import { page } from 'vitest/browser'
-import { render } from 'vitest-browser-vue'
 import { composeStory } from '@storybook/vue3-vite'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 
 /**
  * VRT: src の *.stories.ts の story をすべて描いて、vrt/ の基準の画像と比べる。story を足せば、ここに書かなくても比べる対象になる。
+ * 計算の終わりなど、時間で変わる状態を撮るときは、その状態になるまで待つ play を story に書く (撮る時点を決めるため)。
  * 基準の画像を作り直すときは `pnpm run vrt:update`
  */
 // import.meta.glob の型引数は確かめられない。*.stories.ts が CSF の形 (default が meta、名前付きの export が story) であることは、
@@ -24,7 +24,8 @@ for (const [path, { default: meta, ...stories }] of Object.entries(modules)) {
         container.style.display = 'inline-block'
         container.style.padding = '8px'
         document.body.append(container)
-        await render(Story, { container })
+        // 確認画面と同じ描き方で描き、story の play (決まった状態まで進める操作や待ち) も走らせる
+        await Story.run({ canvasElement: container })
         await expect
           .element(page.elementLocator(container))
           .toMatchScreenshot(Story.id)

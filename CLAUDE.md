@@ -1,20 +1,27 @@
 # vueutil (@482f-utils/vue)
 
 特定のプロジェクトに依存しない Vue のコンポーネントとコンポーザブルの集まり。
-利用側 (nomie) からは `link:../../vueutil` で入れ、`<名前>/<module>.ts` か `<名前>/<Component>.vue` の形で import する
+利用側 (nomie) からは `link:../../vueutil` で入れ、`@my/vue/components/button/UiButton.vue` や
+`@my/vue/composables/async-computed/use-async-computed.ts` の形で import する
 (`package.json` の exports は `./*.ts` → `./src/*.ts`、`./*.vue` → `./src/*.vue`。ビルドせず、利用側がソースを直接読む)。
 
 ## 構成
 
-`src/<category>/` に、部品と、その隣に次を置く。
+種類で 2 つに分け、その下を部品ごとのフォルダにする。atomic design のような粒度の階層は作らない (部品の数が少ないうちは、分け方の判断が増えるだけなので)。
 
-- `<Component>.vue` / `use-<name>.ts`: 部品
+- `src/components/<名前>/`: コンポーネント (例 `button/`)
+- `src/composables/<名前>/`: コンポーザブル (例 `async-computed/`)
+
+部品のフォルダには、本体と、その隣に次を置く。
+
+- `<Component>.vue` / `use-<名前>.ts`: 部品
 - `<Component>.stories.ts`: 確認画面 (Storybook) の story。VRT の対象にもなる。コンポーザブルは、それを使う小さなデモのコンポーネントを stories の中に書く
 - `*.spec.ts`: Node で走る単体テスト (コンポーザブルなど)
 - `*.browser.spec.ts`: ブラウザ (Chromium) で走るテスト (vitest の browser mode と `vitest-browser-vue`)
 
 VRT は `src/vrt.browser.spec.ts` が、すべての `*.stories.ts` の story を描いて、`vrt/` の基準の画像と比べる (`toMatchScreenshot`)。
-story を足すと、そのまま比べる対象になる。`.storybook/preview.ts` の設定は確認画面と VRT の両方に効く。
+story を足すと、そのまま比べる対象になる。story は確認画面と同じ描き方 (`composeStory` の `run`) で描き、play も走らせる。
+時間で変わる状態 (非同期の計算の結果など) を撮るときは、その状態になるまで待つ play を書く (撮る時点を決めるため)。`.storybook/preview.ts` の設定は確認画面と VRT の両方に効く。
 
 ## 開発環境と検証
 
