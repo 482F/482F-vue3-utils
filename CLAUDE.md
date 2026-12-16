@@ -37,7 +37,9 @@ story を足すと、そのまま比べる対象になる。`.storybook/preview.
 - eslint のディレクティブコメントには理由を書く (`eslint-comments/require-description`)
 - コミットメッセージは `[feat]` `[fix]` `[test]` `[dev]` `[doc]` を接頭辞にする
 - 汎用ライブラリとして扱う。コード・story・コミットに利用側 (nomie など) の名前や概念を持ち込まない。利用側のパッケージの import は lint が禁じる
-- vue は peerDependencies。利用側は Vue を 1 つにまとめる (`resolve.dedupe: ['vue']`)。link で入れるとこのリポジトリの node_modules の vue も読まれて、2 つの Vue が混ざるため
+- vue は peerDependencies。利用側では Vue が 1 つにまとまる必要がある (2 つ混ざると、利用側の ref の変化をこちらの watch が受け取れない)。
+  2026-12-16 に nomie で、link で入れた状態の vitest (happy-dom) と vite build が、どちらも nomie の vue だけを使うことを確かめた
+  (このリポジトリの vue とは版が違っていた)。混ざったら、利用側の Vite の設定に `resolve.dedupe: ['vue']` を足す
 
 ## 作業の流れ
 
