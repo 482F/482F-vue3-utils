@@ -1,0 +1,56 @@
+{
+  "name": "@482f-utils/vue",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./*.ts": {
+      "types": "./src/*.ts",
+      "default": "./src/*.ts"
+    },
+    "./*.vue": {
+      "types": "./src/*.vue",
+      "default": "./src/*.vue"
+    }
+  },
+  "scripts": {
+    "format": "prettier -w . > /dev/null",
+    "type-check": "vue-tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --project unit",
+    "lint": "eslint",
+    "check": "r=0; pnpm run type-check || r=1; pnpm run test || r=1; pnpm run lint || r=1; exit $r",
+    "test:browser": "vitest run --project browser",
+    "vrt:update": "vitest run --project browser --update src/vrt.browser.spec.ts",
+    "check:all": "r=0; pnpm run check || r=1; pnpm run test:browser || r=1; exit $r",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@storybook/vue3-vite": "11.0.6",
+    "@types/node": "^24.10.1",
+    "@vitejs/plugin-vue": "^6.0.4",
+    "@vitest/browser-playwright": "4.1.12",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "@vue/eslint-config-typescript": "^14.6.0",
+    "@vue/tsconfig": "^0.8.1",
+    "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-eslint-comments": "^3.2.0",
+    "eslint-plugin-vue": "^10.7.0",
+    "globals": "^14.0.0",
+    "jiti": "^2.6.1",
+    "playwright": "1.56.1",
+    "prettier": "^3.8.1",
+    "storybook": "11.0.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.53.1",
+    "vite": "^7.2.4",
+    "vitest": "4.1.12",
+    "vitest-browser-vue": "^3.1.0",
+    "vue": "^3.5.26",
+    "vue-tsc": "^3.2.4"
+  }
+}

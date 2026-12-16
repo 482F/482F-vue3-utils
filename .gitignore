@@ -1,0 +1,8 @@
+node_modules
+.eslintcache
+*.tsbuildinfo
+.direnv/
+# vitest のブラウザのテストが失敗したときの画面と、VRT の差分の画像
+__screenshots__/
+.vitest-attachments/
+storybook-static/

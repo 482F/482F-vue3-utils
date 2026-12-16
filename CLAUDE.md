@@ -1,0 +1,44 @@
+# vueutil (@482f-utils/vue)
+
+特定のプロジェクトに依存しない Vue のコンポーネントとコンポーザブルの集まり。
+利用側 (nomie) からは `link:../../vueutil` で入れ、`<名前>/<module>.ts` か `<名前>/<Component>.vue` の形で import する
+(`package.json` の exports は `./*.ts` → `./src/*.ts`、`./*.vue` → `./src/*.vue`。ビルドせず、利用側がソースを直接読む)。
+
+## 構成
+
+`src/<category>/` に、部品と、その隣に次を置く。
+
+- `<Component>.vue` / `use-<name>.ts`: 部品
+- `<Component>.stories.ts`: 確認画面 (Storybook) の story。VRT の対象にもなる。コンポーザブルは、それを使う小さなデモのコンポーネントを stories の中に書く
+- `*.spec.ts`: Node で走る単体テスト (コンポーザブルなど)
+- `*.browser.spec.ts`: ブラウザ (Chromium) で走るテスト (vitest の browser mode と `vitest-browser-vue`)
+
+VRT は `src/vrt.browser.spec.ts` が、すべての `*.stories.ts` の story を描いて、`vrt/` の基準の画像と比べる (`toMatchScreenshot`)。
+story を足すと、そのまま比べる対象になる。`.storybook/preview.ts` の設定は確認画面と VRT の両方に効く。
+
+## 開発環境と検証
+
+- `nix develop` で node 24 / pnpm と、テスト用の Chromium (nixpkgs の `playwright-driver.browsers-chromium`) が入る。`pnpm install` で依存を入れる
+  - devDependencies の `playwright` はその版に固定する (`nix eval --inputs-from . --raw nixpkgs#playwright-driver.version`)。版が違うとブラウザが起動しない
+  - Chromium が使うフォントは、devShell の `FONTCONFIG_FILE` で nixpkgs の IPA フォントだけにしてある (PC のフォントで VRT の画像が変わらないように)
+- `pnpm run check`: type-check (vue-tsc) → test (Node) → lint。完了前に必ず通す
+- `pnpm run test:browser`: ブラウザのテストと VRT。`check` には入っていない。`check:all` は両方
+  - Claude Code のサンドボックスの中では Chromium が起動しない。`test:browser` と `check:all` はサンドボックスの外で走らせる
+- `pnpm run vrt:update`: VRT の基準の画像を作り直す。見た目を意図して変えたときだけ使い、変わった画像を見てからコミットする
+  - 基準の画像は `vrt/<story の id>-<ブラウザ>-<OS>.png`。Linux 以外では別の名前の画像になるので、その OS で一度作る必要がある
+  - 失敗したときの実際の画像と差分は `.vitest-attachments/` に出る (コミットしない)
+- `pnpm run storybook`: 確認画面 (http://localhost:6006)。`pnpm run build-storybook`で静的なファイルを`storybook-static/` に出す
+- Vite の設定 (`.vue` の変換) は `vite.config.ts` の 1 か所にあり、Storybook と vitest (`vitest.config.ts` が取り込む) の両方が読む
+
+## 規約
+
+- TypeScript (strict, noUncheckedIndexedAccess)。import は `.ts` 拡張子付き
+- 型のテストも書く (不正な使い方は `// @ts-expect-error -- 理由`)
+- eslint のディレクティブコメントには理由を書く (`eslint-comments/require-description`)
+- コミットメッセージは `[feat]` `[fix]` `[test]` `[dev]` `[doc]` を接頭辞にする
+- 汎用ライブラリとして扱う。コード・story・コミットに利用側 (nomie など) の名前や概念を持ち込まない。利用側のパッケージの import は lint が禁じる
+- vue は peerDependencies。利用側は Vue を 1 つにまとめる (`resolve.dedupe: ['vue']`)。link で入れるとこのリポジトリの node_modules の vue も読まれて、2 つの Vue が混ざるため
+
+## 作業の流れ
+
+設計と修正の方針は、作業ディレクトリの `../CLAUDE.md` の「修正と設計の方針」に従う。
