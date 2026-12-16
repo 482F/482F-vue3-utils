@@ -18,6 +18,8 @@ export default mergeConfig(
         },
         {
           extends: true,
+          // play 関数が使う storybook/test を先に用意する (途中で見つけて読み直すと、走っているテストが壊れる)
+          optimizeDeps: { include: ['storybook/test'] },
           test: {
             name: 'browser',
             include: ['src/**/*.browser.spec.ts'],

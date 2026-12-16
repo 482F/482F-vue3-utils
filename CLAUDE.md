@@ -43,7 +43,10 @@ story を足すと、そのまま比べる対象になる。story は確認画�
 - 型のテストも書く (不正な使い方は `// @ts-expect-error -- 理由`)
 - eslint のディレクティブコメントには理由を書く (`eslint-comments/require-description`)
 - コミットメッセージは `[feat]` `[fix]` `[test]` `[dev]` `[doc]` を接頭辞にする
-- 汎用ライブラリとして扱う。コード・story・コミットに利用側 (nomie など) の名前や概念を持ち込まない。利用側のパッケージの import は lint が禁じる
+- 部品は、使う側が書く属性 (class・name・aria-label・@keydown など) を、操作の中心の要素 (button・input・textarea) に付ける。
+  外側を包む要素がある部品は `defineOptions({ inheritAttrs: false })` にして `v-bind="$attrs"` を中心の要素に置く。
+  使う側のテストや画面は、その要素を属性で探せる
+- - 汎用ライブラリとして扱う。コード・story・コミットに利用側 (nomie など) の名前や概念を持ち込まない。利用側のパッケージの import は lint が禁じる
 - vue は peerDependencies。利用側では Vue が 1 つにまとまる必要がある (2 つ混ざると、利用側の ref の変化をこちらの watch が受け取れない)。
   2026-12-16 に nomie で、link で入れた状態の vitest (happy-dom) と vite build が、どちらも nomie の vue だけを使うことを確かめた
   (このリポジトリの vue とは版が違っていた)。混ざったら、利用側の Vite の設定に `resolve.dedupe: ['vue']` を足す
