@@ -25,12 +25,14 @@ story を足すと、そのまま比べる対象になる。story は確認画�
 
 ## 開発環境と検証
 
-- `nix develop` で node 24 / pnpm と、テスト用の Chromium (nixpkgs の `playwright-driver.browsers-chromium`) が入る。`pnpm install` で依存を入れる
+- `nix develop` で node 24 / pnpm / osv-scanner と、テスト用の Chromium (nixpkgs の `playwright-driver.browsers-chromium`) が入る。`pnpm install` で依存を入れる
   - devDependencies の `playwright` はその版に固定する (`nix eval --inputs-from . --raw nixpkgs#playwright-driver.version`)。版が違うとブラウザが起動しない
   - Chromium が使うフォントは、devShell の `FONTCONFIG_FILE` で nixpkgs の IPA フォントだけにしてある (PC のフォントで VRT の画像が変わらないように)
 - `pnpm run check`: type-check (vue-tsc) → test (Node) → lint。完了前に必ず通す
 - `pnpm run test:browser`: ブラウザのテストと VRT。`check` には入っていない。`check:all` は両方
   - Claude Code のサンドボックスの中では Chromium が起動しない。`test:browser` と `check:all` はサンドボックスの外で走らせる
+- `pnpm run scan:deps`: lockfile にある版を OSV-Scanner で調べる (パッケージの名前と版を api.osv.dev に送る)。依存を足したり上げたりしたあとに走らせる。`check` には入っていない
+  - 悪意があると報告された版は `MAL-` で始まる ID で出る。脆弱性 (`GHSA-` など) も一緒に出て、どちらがあっても非 0 で終わる
 - `pnpm run vrt:update`: VRT の基準の画像を作り直す。見た目を意図して変えたときだけ使い、変わった画像を見てからコミットする
   - 基準の画像は `vrt/<story の id>-<ブラウザ>-<OS>.png`。Linux 以外では別の名前の画像になるので、その OS で一度作る必要がある
   - 失敗したときの実際の画像と差分は `.vitest-attachments/` に出る (コミットしない)

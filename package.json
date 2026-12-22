@@ -19,6 +19,7 @@
     "test": "vitest run --project unit",
     "lint": "eslint",
     "check": "r=0; pnpm run type-check || r=1; pnpm run test || r=1; pnpm run lint || r=1; exit $r",
+    "scan:deps": "osv-scanner scan source --lockfile=pnpm-lock.yaml",
     "test:browser": "vitest run --project browser",
     "vrt:update": "vitest run --project browser --update src/vrt.browser.spec.ts",
     "check:all": "r=0; pnpm run check || r=1; pnpm run test:browser || r=1; exit $r",

@@ -7,7 +7,7 @@
   in {
     devShells = forAllSystems (pkgs: {
       default = pkgs.mkShell {
-        buildInputs = [pkgs.nodejs_24 pkgs.pnpm];
+        buildInputs = [pkgs.nodejs_24 pkgs.pnpm pkgs.osv-scanner];
         # ブラウザのテストと VRT (pnpm run test:browser) が使う Chromium。
         # npm の playwright は、この nixpkgs の playwright-driver と同じ版に固定する (package.json)。版が違うと、ブラウザの版が合わずに起動しない
         PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers-chromium}";
