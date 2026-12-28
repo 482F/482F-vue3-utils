@@ -33,4 +33,26 @@ describe('UiIcon', () => {
     expect(drawn?.getAttribute('d')).toBe(path)
     expect(getComputedStyle(drawn!).fill).toBe('rgb(255, 0, 0)')
   })
+
+  test('size に名前を渡すと、その名前の大きさ (px) にする', async () => {
+    const screen = await render(UiIcon, { props: { path, size: 'XXL' } })
+    const svg = screen.container.querySelector('svg')
+    expect(svg?.getBoundingClientRect().width).toBe(36)
+    expect(svg?.getBoundingClientRect().height).toBe(36)
+  })
+
+  test('size の型は、名前の候補とほかの文字列を受け取る', () => {
+    // 型だけを確かめる (描かない)
+    const sizes: InstanceType<typeof UiIcon>['$props']['size'][] = ['S', '2em']
+    expect(sizes).toHaveLength(2)
+    expect(() =>
+      render(UiIcon, {
+        props: {
+          path,
+          // @ts-expect-error -- 大きさは文字列で、数は受け取らない
+          size: 20,
+        },
+      })
+    ).toBeDefined()
+  })
 })
